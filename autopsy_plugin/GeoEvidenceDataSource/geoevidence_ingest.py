@@ -725,13 +725,13 @@ class GeoEvidenceDataSourceModule(DataSourceIngestModule):
 
                         inside_items_created += 1
 
-                    except Exception as error:
+                    except (Throwable, Exception) as error:
                         self.log(
                             Level.SEVERE,
                             "Unable to create inside-radius result for "
                             + source_file.getName()
                             + ": "
-                            + str(error),
+                            + unicode(error),
                         )
 
             if blackboard.artifactExists(
@@ -755,13 +755,13 @@ class GeoEvidenceDataSourceModule(DataSourceIngestModule):
 
                 bookmarks_created += 1
 
-            except Exception as error:
+            except (Throwable, Exception) as error:
                 self.log(
                     Level.SEVERE,
                     "Unable to create GPS bookmark for "
                     + source_file.getName()
                     + ": "
-                    + str(error),
+                    + unicode(error),
                 )
 
         post_summary("Parameters: " + parameters)
