@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "georange"
+dynamic = ["version"]
+description = "Distances and radius checks between GPS coordinates"
+readme = "README.md"
+requires-python = ">=2.7"
+authors = [{ name = "AlessiaM1910" }]
+
+[project.urls]
+Homepage = "https://github.com/AlessiaM1910/GeoEvidence-Correlator"
+
+[tool.hatch.version]
+path = "georange.py"
