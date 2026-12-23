@@ -75,6 +75,21 @@ def table_html(headers, body_rows):
     parts.append(u"</table>")
     return u"\n".join(parts)
 
+def unique_results(artifacts, types):
+    """Keep one result for each file, preferring the evaluated ones."""
+    ranks = {"SKIPPED_NO_EXIFTOOL": 0, "UNREADABLE": 1}
+
+    def priority(artifact):
+        status = attribute_text(artifact, types["status"])
+        return (ranks.get(status, 2), artifact.getArtifactID())
+
+    # In a dictionary the last value wins, so the best result goes last.
+    unique = {}
+    for artifact in sorted(artifacts, key=priority):
+        unique[artifact.getObjectID()] = artifact
+    return unique.values()
+
+
 def read_result_rows(case, data_source, blackboard, types, parameters):
     """Read the saved results of this data source for one set of parameters."""
     rows = []
@@ -82,10 +97,12 @@ def read_result_rows(case, data_source, blackboard, types, parameters):
         types["artifact"].getTypeID(), data_source.getId()
     )
 
-    for artifact in artifacts:
-        if attribute_text(artifact, types["parameters"]) != parameters:
-            continue
+    same_search = [
+        artifact for artifact in artifacts
+        if attribute_text(artifact, types["parameters"]) == parameters
+    ]
 
+    for artifact in unique_results(same_search, types):
         source_file = case.getSleuthkitCase().getAbstractFileById(
             artifact.getObjectID()
         )
