@@ -38,7 +38,7 @@ def extract_exif(image_path):
 
 
         with Image.open(image_path) as img:
-            exif_data=img._getexif()
+            exif_data=img.getexif()._get_merged_dict() or None
 
         return exif_data
     
