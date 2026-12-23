@@ -84,7 +84,7 @@ def validate_decimal_coordinate(value, minimum, maximum):
 
 def is_zero_date(value):
     """Return True for the placeholder dates written by ExifTool."""
-    return str(value).startswith("0000:00:00")
+    return (u"%s" % value).startswith(u"0000:00:00")
 
 def extract_video_timestamp(metadata):
     """Extract the preferred timestamp from video metadata.
