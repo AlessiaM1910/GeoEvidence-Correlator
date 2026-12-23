@@ -53,8 +53,10 @@ def load_csv(file_path, latitude_field="lat", longitude_field="lon",name_field="
     points=[]
     discarded_rows= 0 #serve per contare le righe che vengono scartate se non rientrano nei parametri
     try:
-        with open(file_path,newline="", encoding="utf-8") as f:
-            reader= csv.DictReader(f) #legge file aperto e lo converte in dizionario
+        with open(file_path,newline="", encoding="utf-8-sig") as f:
+            delimiter=";" if ";" in f.readline() else ","
+            f.seek(0)
+            reader= csv.DictReader(f, delimiter=delimiter) #legge file aperto e lo converte in dizionario
             if not reader.fieldnames:
                 print("CSV file is empty or has no header")
                 return []
@@ -68,13 +70,15 @@ def load_csv(file_path, latitude_field="lat", longitude_field="lon",name_field="
                 return []
 
             for row in reader:
-                point=create_point(row[latitude_field],row[longitude_field],row[name_field])
+                lat=(row[latitude_field] or "").replace(",", ".") #Excel italiano usa la virgola decimale
+                lon=(row[longitude_field] or "").replace(",", ".")
+                point=create_point(lat,lon,row[name_field])
                 if point is None:
                     discarded_rows+=1
                 else:
                     points.append(point) #se il punto è valido lo aggiungiamo alla lista, questa diventerà il paremtro della funzione filtra punti in core.py
 
-    except(FileNotFoundError, PermissionError) as e:
+    except(FileNotFoundError, PermissionError, UnicodeDecodeError) as e:
         print("Unable to read file:", file_path, "-", e)
         return []
 
